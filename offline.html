@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamidov Store | Офлайн</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .offline-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .offline-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--text-sec);
+        }
+        
+        .offline-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .offline-message {
+            color: var(--text-sec);
+            margin-bottom: 30px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+        
+        .offline-button {
+            background: var(--text);
+            color: var(--bg);
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .offline-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="offline-container">
+        <div class="offline-icon">
+            <i class="ph ph-cloud-slash"></i>
+        </div>
+        <h1 class="offline-title">Вы в офлайн-режиме</h1>
+        <p class="offline-message">
+            Нет подключения к интернету. Некоторые функции могут быть недоступны.
+            Проверьте ваше соединение и попробуйте снова.
+        </p>
+        <button class="offline-button" onclick="window.location.reload()">
+            <i class="ph ph-arrow-clockwise"></i>
+            Обновить страницу
+        </button>
+    </div>
+    
+    <script>
+        // Проверка онлайн-статуса
+        window.addEventListener('online', () => {
+            console.log('Соединение восстановлено');
+            // Можно добавить автоматическое обновление
+        });
+        
+        window.addEventListener('offline', () => {
+            console.log('Нет соединения с интернетом');
+        });
+    </script>
+</body>
+</html>

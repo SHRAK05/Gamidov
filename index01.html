@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gamidov Store | Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body data-theme="dark">
+
+    <nav class="glass">
+        <div class="logo">GAMIDOV<span style="opacity:0.5">.STORE</span></div>
+        <div class="nav-icons">
+            <button class="nav-btn" onclick="toggleTheme()"><i class="ph ph-moon" id="theme-icon"></i></button>
+            <button class="nav-btn" onclick="openAdmin()"><i class="ph ph-lock-key"></i></button>
+            <button class="nav-btn" onclick="toggleModal('cartModal')">
+                <i class="ph ph-shopping-cart"></i>
+                <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Поле поиска -->
+    <div style="padding: 0 20px 10px 20px;">
+        <input type="text" id="search-input" placeholder="🔍 Поиск по названию товара..." 
+               style="width:100%; padding:12px; background:rgba(128,128,128,0.1); border:1px solid rgba(128,128,128,0.2); 
+                      color:var(--text); border-radius:12px; font-size:0.95rem;" 
+               oninput="searchProducts(this.value)">
+    </div>
+
+    <div class="cats">
+        <button class="cat-btn active" onclick="filter('Все', this)">Все</button>
+        <button class="cat-btn" onclick="filter('Кроссовки', this)">Кроссовки</button>
+        <button class="cat-btn" onclick="filter('Куртки', this)">Куртки</button>
+        <button class="cat-btn" onclick="filter('Футболки', this)">Футболки</button>
+        <button class="cat-btn" onclick="filter('Штаны', this)">Штаны</button>
+        <button class="cat-btn" onclick="filter('Джинсы', this)">Джинсы</button>
+        <button class="cat-btn" onclick="filter('Аксессуары', this)">Аксессуары</button>
+    </div>
+
+    <div class="grid" id="grid">
+        <!-- Товары будут добавляться здесь -->
+    </div>
+
+    <!-- Кнопка AI -->
+    <div class="ai-fab glass" onclick="toggleModal('aiModal')">
+        <i class="ph ph-sparkle"></i>
+    </div>
+
+    <!-- Модалка товара -->
+    <div id="product-view">
+        <button onclick="closeProduct()" style="position:absolute; top:20px; left:20px; z-index:10; background:rgba(0,0,0,0.5); border:none; color:white; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            <i class="ph ph-arrow-left" style="font-size:1.5rem;"></i>
+        </button>
+        
+        <div class="gallery" id="p-gallery"></div>
+        
+        <div class="p-details">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="p-cat" style="color:var(--text-sec); text-transform:uppercase; font-size:0.8rem; letter-spacing:1px;">Категория</span>
+                <span id="p-hash" style="opacity:0.7;">#000</span>
+            </div>
+            
+            <h1 id="p-name" style="margin: 10px 0; font-size: 1.8rem;">Название</h1>
+            <h2 id="p-price" style="font-size:1.6rem; margin-bottom:15px;">0 ₽</h2>
+            
+            <div class="specs-box">
+                <p><strong>Цвет:</strong> <span id="p-color">Не указан</span></p>
+                <div style="margin-top:5px;" id="p-specs">Характеристики отсутствуют</div>
+            </div>
+
+            <p id="p-desc" style="color:var(--text-sec); line-height:1.6; margin-bottom:30px;">Описание...</p>
+            
+            <button class="btn btn-primary" onclick="addToCartFromProductView()">
+                ДОБАВИТЬ В КОРЗИНУ <i class="ph ph-shopping-cart"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка корзины -->
+    <div class="modal" id="cartModal">
+        <div class="sheet glass">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>Корзина</h2>
+                <button onclick="toggleModal('cartModal')" style="background:none; border:none; font-size:1.5rem; color:var(--text);">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" style="max-height: 50vh; overflow-y: auto;"></div>
+            
+            <div class="cart-total">
+                <span>ИТОГО:</span>
+                <span id="cart-total-price">0 ₽</span>
+            </div>
+            
+            <button class="btn btn-primary" onclick="openCheckoutForm()">
+                ОФОРМИТЬ ЗАКАЗ <i class="ph ph-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка оформления заказа -->
+    <div class="modal" id="checkoutModal">
+        <div class="sheet glass">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>Оформление заказа</h2>
+                <button onclick="toggleModal('checkoutModal')" style="background:none; border:none; font-size:1.5rem; color:var(--text);">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            
+            <input type="text" id="order-firstname" placeholder="Имя*" required>
+            <input type="text" id="order-lastname" placeholder="Фамилия*" required>
+            <input type="email" id="order-email" placeholder="Email*" required>
+            <input type="tel" id="order-phone" placeholder="Телефон*" required>
+            <textarea id="order-address" placeholder="Адрес доставки" rows="3"></textarea>
+            <textarea id="order-comment" placeholder="Комментарий к заказу" rows="2"></textarea>
+            
+            <div id="order-summary" style="background:rgba(128,128,128,0.1); padding:15px; border-radius:12px; font-size:0.9rem;"></div>
+            
+            <button class="btn btn-primary" onclick="sendOrderToTelegram()">
+                ОТПРАВИТЬ В TELEGRAM <i class="ph ph-paper-plane-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка AI -->
+    <div class="modal" id="aiModal">
+        <div class="sheet" style="height: 85vh;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>AI Assistant 🤖</h3>
+                <button onclick="toggleModal('aiModal')" style="background:none; border:none; font-size:1.5rem; color:var(--text);">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div id="chat-box">
+                <div class="msg bot">👋 Привет! Я ваш AI-стилист и помощник по покупкам. Я могу:
+<br>• Найти товары по описанию
+<br>• Подобрать образы и сочетания
+<br>• Посоветовать аксессуары
+<br>Напишите, что вы ищете (например: "черная футболка" или "зимняя куртка")</div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:auto;">
+                <input type="text" id="aiInput" placeholder="Найти товар или попросить совет..." onkeypress="handleEnter(event)">
+                <button class="btn btn-primary" style="width:auto; padding:0 20px;" onclick="askAI()">
+                    <i class="ph ph-paper-plane-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка админ-панели -->
+    <div class="modal" id="adminModal">
+        <div class="sheet glass">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>Админ-панель</h2>
+                <button onclick="toggleModal('adminModal')" style="background:none; border:none; font-size:1.5rem; color:var(--text);">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div id="login-screen">
+                <input type="password" id="admin-pass" placeholder="Пароль администратора">
+                <button class="btn btn-primary" style="margin-top:10px" onclick="checkAdmin()">Войти</button>
+            </div>
+
+            <div id="admin-panel" style="display: none; width: 100%;">
+                <div style="background:rgba(255,165,0,0.1); padding:10px; border-radius:8px; font-size:0.8rem; color:var(--text-sec); margin-bottom:15px;">
+                    ⚠️ <b>Про фото:</b> Используй прямые ссылки (заканчиваются на .jpg или .png).<br>
+                    Рекомендую загружать на <b>Postimages.org</b> или <b>ImgBB</b> и копировать "Прямую ссылку".
+                </div>
+
+                <h3>Настройки магазина</h3>
+                <input type="text" id="telegram-link" placeholder="Telegram ссылка (https://t.me/username)" value="https://t.me/klichkhanov">
+                
+                <hr style="margin: 20px 0; border-color: var(--text-sec); opacity: 0.3;">
+                
+                <h3>Управление категориями</h3>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="text" id="new-category" placeholder="Новая категория" style="flex:1;">
+                    <button class="btn btn-primary" style="width:auto; padding:0 15px;" onclick="addCategory()">
+                        <i class="ph ph-plus"></i>
+                    </button>
+                </div>
+                <div id="admin-categories" style="margin-bottom:20px;">
+                    <!-- Категории будут здесь -->
+                </div>
+                
+                <hr style="margin: 20px 0; border-color: var(--text-sec); opacity: 0.3;">
+                
+                <h3>Добавить товар</h3>
+                <input type="text" id="add-name" placeholder="Название">
+                <input type="number" id="add-price" placeholder="Цена (RUB)">
+                <select id="add-cat">
+                    <option>Кроссовки</option>
+                    <option>Куртки</option>
+                    <option>Футболки</option>
+                    <option>Штаны</option>
+                    <option>Джинсы</option>
+                    <option>Аксессуары</option>
+                </select>
+                <input type="text" id="add-color" placeholder="Цвет (для поиска)">
+                <textarea id="add-specs" rows="2" placeholder="Характеристики (размеры, материал...)"></textarea>
+                <textarea id="add-desc" rows="3" placeholder="Полное описание..."></textarea>
+                <input type="text" id="add-imgs" placeholder="Ссылки на фото (через запятую)">
+                
+                <button class="btn btn-primary" style="margin-top:10px;" onclick="addProduct()">➕ Опубликовать</button>
+                
+                <hr style="border:0; border-top:1px solid var(--text-sec); margin:20px 0; opacity:0.3;">
+                
+                <button class="btn btn-ghost" onclick="saveSite()">💾 СКАЧАТЬ ОБНОВЛЕННЫЙ САЙТ</button>
+                <p style="font-size:0.7rem; color:var(--text-sec); text-align:center; margin-top:5px;">
+                    Нажми после добавления товаров, чтобы сохранить изменения навсегда
+                </p>
+                
+                <h3 style="margin-top:20px;">Список товаров</h3>
+                <div id="admin-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
